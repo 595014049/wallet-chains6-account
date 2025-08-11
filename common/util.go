@@ -24,7 +24,7 @@ const (
 	Scroll  = "scroll_worker"
 	Zksync  = "zksync"
 	Op      = "Op"
-	Mantle  = "mantle"
+	Mantle  = "base"
 	Linea   = "linea_worker"
 )
 
