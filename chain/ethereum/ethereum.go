@@ -32,7 +32,11 @@ import (
 	"github.com/the-web3/wallet-chains6-account/protobuf/account"
 )
 
-const ChainName = "Ethereum"
+const (
+	ChainName           = "Ethereum"
+	NativeTokenGasLimit = 21000
+	TokenGasLimit       = 90000
+)
 
 type ChainAdaptor struct {
 	ethClient     evmbase.EthClient
@@ -165,14 +169,56 @@ func (c ChainAdaptor) GetBlockByNumber(ctx context.Context, req *account.BlockNu
 	blockNumber, _ := block.NumberUint64()
 	var txListRet []*account.BlockInfoTransactionList
 	for _, v := range block.Transactions {
+
+		// v.Input erc20 转账
+		// 第一步：判断地址是否为合约地址， eth_getCode, 返回 0x, 说明是 EOA，返回的手 bytecode 说明合约地址
+		addrCode, err := c.ethClient.EthGetCode(common.HexToAddress(v.To))
+		if err != nil {
+			log.Error("Eth get code fail", "err", err)
+			return nil, err
+		}
+		var toAddress string
+		var tokenAddress string
+		var decValue string
+		if addrCode == "contract" {
+			inputData := hexutil.Encode([]byte(v.Input[:]))
+			if len(inputData) < 138 {
+				continue
+			}
+
+			// transfer, transFrom, saferTransfer, saferTransferFrom
+			if inputData[:10] != "0xa9059cbb" {
+				continue // todo: 其他函数的完善
+			}
+
+			toAddress = common.HexToAddress("0x" + inputData[34:74]).String()
+
+			trimHex := strings.TrimLeft(inputData[74:138], "0")
+			if len(trimHex) <= 0 {
+				continue
+			}
+
+			rawValue, err := hexutil.DecodeBig("0x" + trimHex)
+			if err != nil {
+				log.Error("decode big int fail", "err", err)
+				continue
+			}
+			tokenAddress = v.To
+			decValue = decimal.NewFromBigInt(rawValue, 0).BigInt().String()
+		} else {
+			toAddress = v.To
+			tokenAddress = common.Address{}.String()
+			decValue = v.Value
+		}
+
 		bitlItem := &account.BlockInfoTransactionList{
 			From:           v.From,
-			To:             v.To,
-			TokenAddress:   v.To,
+			To:             toAddress,
+			TokenAddress:   tokenAddress,
 			ContractWallet: v.To,
 			Hash:           v.Hash,
 			Height:         blockNumber,
-			Amount:         v.Value,
+			Amount:         decValue,
 		}
 		txListRet = append(txListRet, bitlItem)
 	}
@@ -350,12 +396,13 @@ func (c *ChainAdaptor) GetFee(ctx context.Context, req *account.FeeRequest) (*ac
 			Msg:  "get suggest gas price fail",
 		}, nil
 	}
+	log.Info("gasPrice and gasTipCap", "gasTipCap", gasTipCap, "gasPrice", gasPrice)
 	return &account.FeeResponse{
-		Code:      account.ReturnCode_SUCCESS,
-		Msg:       "get gas price success",
-		SlowFee:   gasPrice.String() + "|" + gasTipCap.String(),
-		NormalFee: gasPrice.String() + "|" + gasTipCap.String() + "|" + "*2",
-		FastFee:   gasPrice.String() + "|" + gasTipCap.String() + "|" + "*3",
+		Code: account.ReturnCode_SUCCESS,
+		Msg:  "get gas price success",
+		//SlowFee:   gasPrice.String() + "|" + gasTipCap.String(),
+		//NormalFee: gasPrice.String() + "|" + gasTipCap.String() + "|" + "*2",
+		//FastFee:   gasPrice.String() + "|" + gasTipCap.String() + "|" + "*3",
 	}, nil
 }
 

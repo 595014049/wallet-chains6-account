@@ -206,12 +206,29 @@ message FeeRequest {
   string address = 6;
 }
 
+message LegacyWallet {
+  string gasPrice = 1;
+  string gasLimit = 2;
+}
+
+message Eip1559Wallet {
+  string maxPriorityFee = 1;
+  string maxFeePerGas = 2;
+  string gasLimit = 3;
+}
+
+message HdWallet {
+  Eip1559Wallet slow_fee = 1;
+  Eip1559Wallet normal_fee = 2;
+  Eip1559Wallet fast_fee = 3;
+}
+
 message FeeResponse {
   ReturnCode code = 1;
   string msg = 2;
-  string slow_fee = 3;
-  string normal_fee = 4;
-  string fast_fee = 5;
+  HdWallet hdWallet = 3;
+  LegacyWallet legacyWallet = 4;
+  Eip1559Wallet eip1559Wallet = 5;
 }
 
 
