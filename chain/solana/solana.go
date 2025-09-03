@@ -302,10 +302,34 @@ func (c ChainAdaptor) GetFee(ctx context.Context, req *account.FeeRequest) (*acc
 	slowFee := baseFee + uint64(float64(priorityFee)*0.75)
 	normalFee := baseFee + priorityFee
 	fastFee := baseFee + uint64(float64(priorityFee)*1.25)
-	response.SlowFee = strconv.FormatUint(slowFee, 10)
-	response.NormalFee = strconv.FormatUint(normalFee, 10)
-	response.FastFee = strconv.FormatUint(fastFee, 10)
-	return response, nil
+	lw := &account.LegacyWallet{}
+	eip1559ws := &account.Eip1559Wallet{
+		GasLimit:       "0",
+		MaxPriorityFee: strconv.FormatUint(priorityFee, 10),
+		MaxFeePerGas:   strconv.FormatUint(slowFee, 10),
+	}
+	eip1559wn := &account.Eip1559Wallet{
+		GasLimit:       "0",
+		MaxPriorityFee: strconv.FormatUint(priorityFee, 10),
+		MaxFeePerGas:   strconv.FormatUint(normalFee, 10),
+	}
+	eip1559wf := &account.Eip1559Wallet{
+		GasLimit:       "0",
+		MaxPriorityFee: strconv.FormatUint(priorityFee, 10),
+		MaxFeePerGas:   strconv.FormatUint(fastFee, 10),
+	}
+	hdWallet := &account.HdWallet{
+		SlowFee:   eip1559ws,
+		NormalFee: eip1559wn,
+		FastFee:   eip1559wf,
+	}
+	return &account.FeeResponse{
+		Code:          account.ReturnCode_SUCCESS,
+		Msg:           "get gas price success",
+		LegacyWallet:  lw,
+		Eip1559Wallet: eip1559wn,
+		HdWallet:      hdWallet,
+	}, nil
 }
 
 func (c ChainAdaptor) SendTx(ctx context.Context, req *account.SendTxRequest) (*account.SendTxResponse, error) {

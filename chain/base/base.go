@@ -32,7 +32,10 @@ import (
 	"github.com/the-web3/wallet-chains6-account/protobuf/account"
 )
 
-const ChainName = "Base"
+const (
+	ChainName            = "Base"
+	TokenGasLimit string = "90000"
+)
 
 type ChainAdaptor struct {
 	ethClient     evmbase.EthClient
@@ -350,12 +353,29 @@ func (c *ChainAdaptor) GetFee(ctx context.Context, req *account.FeeRequest) (*ac
 			Msg:  "get suggest gas price fail",
 		}, nil
 	}
+	log.Info("gasPrice and gasTipCap", "gasTipCap", gasTipCap, "gasPrice", gasPrice)
+
+	lw := &account.LegacyWallet{
+		GasPrice: gasPrice.String(),
+		GasLimit: TokenGasLimit,
+	}
+	eip1559w := &account.Eip1559Wallet{
+		GasLimit:       TokenGasLimit,
+		MaxPriorityFee: gasTipCap.String(),
+		MaxFeePerGas:   gasPrice.String(),
+	}
+	// todo: 使用 GasOracle,使用第三方 GasOracle 或者是自己开发的 GasOracle
+	hdWallet := &account.HdWallet{
+		SlowFee:   eip1559w,
+		NormalFee: eip1559w,
+		FastFee:   eip1559w,
+	}
 	return &account.FeeResponse{
-		Code:      account.ReturnCode_SUCCESS,
-		Msg:       "get gas price success",
-		SlowFee:   gasPrice.String() + "|" + gasTipCap.String(),
-		NormalFee: gasPrice.String() + "|" + gasTipCap.String() + "|" + "*2",
-		FastFee:   gasPrice.String() + "|" + gasTipCap.String() + "|" + "*3",
+		Code:          account.ReturnCode_SUCCESS,
+		Msg:           "get gas price success",
+		LegacyWallet:  lw,
+		Eip1559Wallet: eip1559w,
+		HdWallet:      hdWallet,
 	}, nil
 }
 
