@@ -290,6 +290,17 @@ func (d *ChainDispatcher) GetExtraData(ctx context.Context, request *account.Ext
 	return d.registry[request.Chain].GetExtraData(ctx, request)
 }
 
+func (d *ChainDispatcher) IsContract(ctx context.Context, request *account.IsContractRequest) (*account.IsContractResponse, error) {
+	resp := d.preHandler(request)
+	if resp != nil {
+		return &account.IsContractResponse{
+			Code: account.ReturnCode_ERROR,
+			Msg:  "get is contract fail",
+		}, nil
+	}
+	return d.registry[request.Chain].IsContract(ctx, request)
+}
+
 func (d *ChainDispatcher) GetNftListByAddress(ctx context.Context, request *account.NftAddressRequest) (*account.NftAddressResponse, error) {
 	panic("implement me")
 }

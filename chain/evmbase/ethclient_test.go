@@ -21,7 +21,7 @@ func setup() (ethClient EthClient, ethData *EthData, err error) {
 		return nil, ethData, err
 	}
 
-	ethDataClient, err := NewEthDataClient(conf.WalletNode.Op.DataApiUrl, conf.WalletNode.Polygon.DataApiKey, time.Duration(conf.WalletNode.Eth.TimeOut))
+	ethDataClient, err := NewEthDataClient(conf.WalletNode.Op.DataApiUrl, conf.WalletNode.Op.DataApiKey, time.Duration(conf.WalletNode.Eth.TimeOut))
 	if err != nil {
 		return nil, ethData, err
 	}

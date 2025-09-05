@@ -24,4 +24,5 @@ type IChainAdaptor interface {
 	DecodeTransaction(ctx context.Context, req *account.DecodeTransactionRequest) (*account.DecodeTransactionResponse, error)
 	VerifySignedTransaction(ctx context.Context, req *account.VerifyTransactionRequest) (*account.VerifyTransactionResponse, error)
 	GetExtraData(ctx context.Context, req *account.ExtraDataRequest) (*account.ExtraDataResponse, error)
+	IsContract(ctx context.Context, req *account.IsContractRequest) (*account.IsContractResponse, error)
 }

@@ -26,12 +26,17 @@ const (
 	defaultRequestTimeout = 10 * time.Second
 )
 
+var (
+	NativeToken string = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+)
+
 type TransactionList struct {
-	From  string `json:"from"`
-	To    string `json:"to"`
-	Hash  string `json:"hash"`
-	Value string `json:"value"`
-	Input string `json:"input"`
+	From     string `json:"from"`
+	To       string `json:"to"`
+	Hash     string `json:"hash"`
+	Value    string `json:"value"`
+	Input    string `json:"input"`
+	GasPrice string `json:"gas_price"`
 }
 
 type RpcBlock struct {

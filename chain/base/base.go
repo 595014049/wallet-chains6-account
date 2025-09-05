@@ -13,12 +13,10 @@ import (
 	"time"
 
 	"github.com/pkg/errors"
-	"github.com/shopspring/decimal"
 	"github.com/status-im/keycard-go/hexutils"
 
 	"github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/common/hexutil"
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/log"
@@ -169,13 +167,12 @@ func (c ChainAdaptor) GetBlockByNumber(ctx context.Context, req *account.BlockNu
 	var txListRet []*account.BlockInfoTransactionList
 	for _, v := range block.Transactions {
 		bitlItem := &account.BlockInfoTransactionList{
-			From:           v.From,
-			To:             v.To,
-			TokenAddress:   v.To,
-			ContractWallet: v.To,
-			Hash:           v.Hash,
-			Height:         blockNumber,
-			Amount:         v.Value,
+			From:         v.From,
+			To:           v.To,
+			TokenAddress: v.To,
+			Hash:         v.Hash,
+			Height:       blockNumber,
+			Amount:       v.Value,
 		}
 		txListRet = append(txListRet, bitlItem)
 	}
@@ -337,15 +334,25 @@ func (c ChainAdaptor) GetAccount(ctx context.Context, req *account.AccountReques
 }
 
 func (c *ChainAdaptor) GetFee(ctx context.Context, req *account.FeeRequest) (*account.FeeResponse, error) {
+	blockInfo, err := c.ethClient.BlockByNumber(nil)
+	if err != nil {
+		log.Error("get block base fee fail", "err", err)
+		return &account.FeeResponse{
+			Code: account.ReturnCode_ERROR,
+			Msg:  "get block base fee fail",
+		}, nil
+	}
+
 	gasPrice, err := c.ethClient.SuggestGasPrice()
 	if err != nil {
-		log.Error("get gas price failed", "err", err)
+		log.Error("get gas price fail", "err", err)
 		return &account.FeeResponse{
 			Code: account.ReturnCode_ERROR,
-			Msg:  "get suggest gas price fail",
+			Msg:  "get gas price fail",
 		}, nil
 	}
-	gasTipCap, err := c.ethClient.SuggestGasTipCap()
+
+	maxPriorityFeePerGas, err := c.ethClient.SuggestGasTipCap()
 	if err != nil {
 		log.Error("get gas price failed", "err", err)
 		return &account.FeeResponse{
@@ -353,16 +360,21 @@ func (c *ChainAdaptor) GetFee(ctx context.Context, req *account.FeeRequest) (*ac
 			Msg:  "get suggest gas price fail",
 		}, nil
 	}
-	log.Info("gasPrice and gasTipCap", "gasTipCap", gasTipCap, "gasPrice", gasPrice)
 
 	lw := &account.LegacyWallet{
 		GasPrice: gasPrice.String(),
 		GasLimit: TokenGasLimit,
 	}
+	baseFee, _ := new(big.Int).SetString(blockInfo.BaseFee[2:], 16)
+
+	log.Info("baseFee and maxPriorityFeePerGas", "BaseFee", baseFee.String(), "maxPriorityFeePerGas", maxPriorityFeePerGas)
+
+	doubleBaseFee := new(big.Int).Mul(baseFee, big.NewInt(2))
+	maxFeePerGas := new(big.Int).Add(doubleBaseFee, maxPriorityFeePerGas)
 	eip1559w := &account.Eip1559Wallet{
 		GasLimit:       TokenGasLimit,
-		MaxPriorityFee: gasTipCap.String(),
-		MaxFeePerGas:   gasPrice.String(),
+		MaxPriorityFee: maxPriorityFeePerGas.String(),
+		MaxFeePerGas:   maxFeePerGas.String(),
 	}
 	// todo: 使用 GasOracle,使用第三方 GasOracle 或者是自己开发的 GasOracle
 	hdWallet := &account.HdWallet{
@@ -457,50 +469,35 @@ func (c *ChainAdaptor) GetTxByHash(ctx context.Context, req *account.TxHashReque
 		}, nil
 	}
 
-	var beforeToAddress string
-	var beforeTokenAddress string
-	var beforeValue *big.Int
-
-	code, err := c.ethClient.EthGetCode(common.HexToAddress(tx.To().String()))
-	if err != nil {
-		log.Info("Get account code fail", "err", err)
-		return nil, err
-	}
-
-	if code == "contract" {
-		inputData := hexutil.Encode(tx.Data()[:])
-		if len(inputData) >= 138 && inputData[:10] == "0xa9059cbb" {
-			beforeToAddress = "0x" + inputData[34:74]
-			trimHex := strings.TrimLeft(inputData[74:138], "0")
-			rawValue, _ := hexutil.DecodeBig("0x" + trimHex)
-			beforeTokenAddress = tx.To().String()
-			beforeValue = decimal.NewFromBigInt(rawValue, 0).BigInt()
-		}
-	} else {
-		beforeToAddress = tx.To().String()
-		beforeTokenAddress = common.Address{}.String()
-		beforeValue = tx.Value()
-	}
 	var txStatus account.TxStatus
+	var toAddress string
+
 	if receipt.Status == 1 {
 		txStatus = account.TxStatus_Success
 	} else {
 		txStatus = account.TxStatus_Failed
 	}
+	fee := new(big.Int).Mul(receipt.EffectiveGasPrice, big.NewInt(int64(receipt.GasUsed)))
+	if tx.To() == nil {
+		toAddress = common.Address{}.String()
+	} else {
+		toAddress = tx.To().String()
+	}
+	log.Info("tx information", "fee", fee.String(), "toAddress", toAddress, "txStatus", txStatus)
 	return &account.TxHashResponse{
 		Code: account.ReturnCode_SUCCESS,
 		Msg:  "get transaction success",
 		Tx: &account.TxMessage{
 			Hash:            tx.Hash().Hex(),
 			Index:           uint32(receipt.TransactionIndex),
-			From:            beforeTokenAddress,
-			To:              beforeToAddress,
-			Value:           beforeValue.String(),
-			Fee:             tx.GasFeeCap().String(),
+			From:            common.Address{}.String(),
+			To:              toAddress,
+			Value:           tx.Value().String(),
+			Fee:             fee.String(),
 			Status:          txStatus,
-			Type:            0,
+			Type:            int32(receipt.Type),
 			Height:          receipt.BlockNumber.String(),
-			ContractAddress: beforeTokenAddress,
+			ContractAddress: receipt.ContractAddress.String(),
 			Data:            hexutils.BytesToHex(tx.Data()),
 		},
 	}, nil
@@ -613,6 +610,26 @@ func (c *ChainAdaptor) GetExtraData(ctx context.Context, req *account.ExtraDataR
 	}, nil
 }
 
+func (c *ChainAdaptor) IsContract(ctx context.Context, req *account.IsContractRequest) (*account.IsContractResponse, error) {
+	resp := &account.IsContractResponse{
+		Code: account.ReturnCode_ERROR,
+		Msg:  "get ethereum code fail",
+	}
+	code, err := c.ethClient.EthGetCode(common.HexToAddress(req.Address))
+	if err != nil {
+		log.Error("get ethereum code fail", "err", err)
+		return resp, nil
+	}
+	if code == "contract" {
+		resp.Msg = "judge contract success, is contract address"
+		resp.Contract = true
+		return resp, nil
+	}
+	resp.Msg = "judge contract success, not contract address"
+	resp.Contract = false
+	return resp, nil
+}
+
 // buildDynamicFeeTx 构建动态费用交易的公共方法
 func (c *ChainAdaptor) buildDynamicFeeTx(base64Tx string) (*types.DynamicFeeTx, *evmbase.Eip1559DynamicFeeTx, error) {
 	// 1. Decode base64 string
@@ -655,11 +672,11 @@ func (c *ChainAdaptor) buildDynamicFeeTx(base64Tx string) (*types.DynamicFeeTx, 
 	var buildData []byte
 	log.Info("contract address check",
 		"contractAddress", dynamicFeeTx.ContractAddress,
-		"isEthTransfer", isEthTransfer(&dynamicFeeTx),
+		"isEthTransfer", evmbase.IsEthTransfer(&dynamicFeeTx),
 	)
 
 	// 5. Handle contract interaction vs direct transfer
-	if isEthTransfer(&dynamicFeeTx) {
+	if evmbase.IsEthTransfer(&dynamicFeeTx) {
 		finalToAddress = toAddress
 		finalAmount = amount
 	} else {
@@ -682,15 +699,4 @@ func (c *ChainAdaptor) buildDynamicFeeTx(base64Tx string) (*types.DynamicFeeTx, 
 	}
 
 	return dFeeTx, &dynamicFeeTx, nil
-}
-
-// 判断是否为 ETH 转账
-func isEthTransfer(tx *evmbase.Eip1559DynamicFeeTx) bool {
-	// 检查合约地址是否为空或零地址
-	if tx.ContractAddress == "" ||
-		tx.ContractAddress == "0x0000000000000000000000000000000000000000" ||
-		tx.ContractAddress == "0x00" {
-		return true
-	}
-	return false
 }

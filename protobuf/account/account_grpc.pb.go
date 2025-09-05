@@ -36,6 +36,7 @@ const (
 	WalletAccountService_BuildSignedTransaction_FullMethodName    = "/WalletAccountService/buildSignedTransaction"
 	WalletAccountService_DecodeTransaction_FullMethodName         = "/WalletAccountService/decodeTransaction"
 	WalletAccountService_VerifySignedTransaction_FullMethodName   = "/WalletAccountService/verifySignedTransaction"
+	WalletAccountService_IsContract_FullMethodName                = "/WalletAccountService/isContract"
 	WalletAccountService_GetExtraData_FullMethodName              = "/WalletAccountService/getExtraData"
 	WalletAccountService_GetNftListByAddress_FullMethodName       = "/WalletAccountService/getNftListByAddress"
 	WalletAccountService_GetNftCollection_FullMethodName          = "/WalletAccountService/getNftCollection"
@@ -66,6 +67,7 @@ type WalletAccountServiceClient interface {
 	BuildSignedTransaction(ctx context.Context, in *SignedTransactionRequest, opts ...grpc.CallOption) (*SignedTransactionResponse, error)
 	DecodeTransaction(ctx context.Context, in *DecodeTransactionRequest, opts ...grpc.CallOption) (*DecodeTransactionResponse, error)
 	VerifySignedTransaction(ctx context.Context, in *VerifyTransactionRequest, opts ...grpc.CallOption) (*VerifyTransactionResponse, error)
+	IsContract(ctx context.Context, in *IsContractRequest, opts ...grpc.CallOption) (*IsContractResponse, error)
 	GetExtraData(ctx context.Context, in *ExtraDataRequest, opts ...grpc.CallOption) (*ExtraDataResponse, error)
 	GetNftListByAddress(ctx context.Context, in *NftAddressRequest, opts ...grpc.CallOption) (*NftAddressResponse, error)
 	GetNftCollection(ctx context.Context, in *NftCollectionRequest, opts ...grpc.CallOption) (*NftCollectionResponse, error)
@@ -253,6 +255,16 @@ func (c *walletAccountServiceClient) VerifySignedTransaction(ctx context.Context
 	return out, nil
 }
 
+func (c *walletAccountServiceClient) IsContract(ctx context.Context, in *IsContractRequest, opts ...grpc.CallOption) (*IsContractResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IsContractResponse)
+	err := c.cc.Invoke(ctx, WalletAccountService_IsContract_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *walletAccountServiceClient) GetExtraData(ctx context.Context, in *ExtraDataRequest, opts ...grpc.CallOption) (*ExtraDataResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ExtraDataResponse)
@@ -344,6 +356,7 @@ type WalletAccountServiceServer interface {
 	BuildSignedTransaction(context.Context, *SignedTransactionRequest) (*SignedTransactionResponse, error)
 	DecodeTransaction(context.Context, *DecodeTransactionRequest) (*DecodeTransactionResponse, error)
 	VerifySignedTransaction(context.Context, *VerifyTransactionRequest) (*VerifyTransactionResponse, error)
+	IsContract(context.Context, *IsContractRequest) (*IsContractResponse, error)
 	GetExtraData(context.Context, *ExtraDataRequest) (*ExtraDataResponse, error)
 	GetNftListByAddress(context.Context, *NftAddressRequest) (*NftAddressResponse, error)
 	GetNftCollection(context.Context, *NftCollectionRequest) (*NftCollectionResponse, error)
@@ -410,6 +423,9 @@ func (UnimplementedWalletAccountServiceServer) DecodeTransaction(context.Context
 }
 func (UnimplementedWalletAccountServiceServer) VerifySignedTransaction(context.Context, *VerifyTransactionRequest) (*VerifyTransactionResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method VerifySignedTransaction not implemented")
+}
+func (UnimplementedWalletAccountServiceServer) IsContract(context.Context, *IsContractRequest) (*IsContractResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IsContract not implemented")
 }
 func (UnimplementedWalletAccountServiceServer) GetExtraData(context.Context, *ExtraDataRequest) (*ExtraDataResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetExtraData not implemented")
@@ -758,6 +774,24 @@ func _WalletAccountService_VerifySignedTransaction_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WalletAccountService_IsContract_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IsContractRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WalletAccountServiceServer).IsContract(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WalletAccountService_IsContract_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WalletAccountServiceServer).IsContract(ctx, req.(*IsContractRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _WalletAccountService_GetExtraData_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ExtraDataRequest)
 	if err := dec(in); err != nil {
@@ -958,6 +992,10 @@ var WalletAccountService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "verifySignedTransaction",
 			Handler:    _WalletAccountService_VerifySignedTransaction_Handler,
+		},
+		{
+			MethodName: "isContract",
+			Handler:    _WalletAccountService_IsContract_Handler,
 		},
 		{
 			MethodName: "getExtraData",

@@ -1,5 +1,14 @@
 package evmbase
 
+// 判断是否为 ETH 转账
+func IsEthTransfer(tx *Eip1559DynamicFeeTx) bool {
+	// 检查合约地址是否为空或零地址
+	if tx.ContractAddress == "" || tx.ContractAddress == "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" {
+		return true
+	}
+	return false
+}
+
 type Eip1559DynamicFeeTx struct {
 	ChainId     string `json:"chain_id"`
 	Nonce       uint64 `json:"nonce"`

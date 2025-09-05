@@ -129,10 +129,11 @@ message BlockInfoTransactionList {
   string from = 1;
   string to = 2;
   string token_address = 3;
-  string contract_wallet = 4;
+  string gas_price = 4;
   string hash = 5;
   uint64 height = 6;
   string amount = 7;
+  string input_data = 8;
 }
 
 message BlockResponse{
@@ -347,6 +348,20 @@ message ExtraDataResponse {
   string value = 3;
 }
 
+
+message IsContractRequest{
+  string consumer_token = 1;
+  string chain = 2;
+  string network = 3;
+  string address = 4;
+}
+
+message IsContractResponse {
+  ReturnCode code = 1;
+  string msg = 2;
+  bool contract = 3;
+}
+
 message NftMessage {
   string token_contract_address	= 1;
   string token_id	 = 2;
@@ -454,6 +469,7 @@ service WalletAccountService {
   rpc buildSignedTransaction(SignedTransactionRequest) returns(SignedTransactionResponse){}
   rpc decodeTransaction(DecodeTransactionRequest) returns(DecodeTransactionResponse){}
   rpc verifySignedTransaction(VerifyTransactionRequest) returns(VerifyTransactionResponse){}
+  rpc isContract(IsContractRequest) returns (IsContractResponse) {}
   rpc getExtraData(ExtraDataRequest) returns (ExtraDataResponse) {}
   rpc getNftListByAddress(NftAddressRequest) returns (NftAddressResponse){}
   rpc getNftCollection(NftCollectionRequest) returns (NftCollectionResponse){}

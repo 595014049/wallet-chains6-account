@@ -686,6 +686,10 @@ func (c ChainAdaptor) GetExtraData(ctx context.Context, req *account.ExtraDataRe
 	panic("implement me")
 }
 
+func (c *ChainAdaptor) IsContract(ctx context.Context, req *account.IsContractRequest) (*account.IsContractResponse, error) {
+	return nil, nil
+}
+
 func validatePublicKey(pubKey string) (bool, string) {
 	if pubKey == "" {
 		return false, "public key cannot be empty"
