@@ -10,11 +10,11 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/the-web3/wallet-chains6-account/chain"
-	"github.com/the-web3/wallet-chains6-account/chain/ethereum"
-	"github.com/the-web3/wallet-chains6-account/chain/solana"
-	"github.com/the-web3/wallet-chains6-account/config"
-	"github.com/the-web3/wallet-chains6-account/protobuf/account"
+	"github.com/dapplink-baas/wallet-chain-account/chain"
+	"github.com/dapplink-baas/wallet-chain-account/chain/ethereum"
+	"github.com/dapplink-baas/wallet-chain-account/chain/solana"
+	"github.com/dapplink-baas/wallet-chain-account/config"
+	"github.com/dapplink-baas/wallet-chain-account/protobuf/account"
 )
 
 type CommonRequest interface {

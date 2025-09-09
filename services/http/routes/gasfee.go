@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"github.com/the-web3/wallet-chains6-account/services/http/models"
+	"github.com/dapplink-baas/wallet-chain-account/services/http/models"
 	"net/http"
 	"strconv"
 

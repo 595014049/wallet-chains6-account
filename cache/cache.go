@@ -5,7 +5,7 @@ import (
 
 	lru "github.com/hashicorp/golang-lru"
 
-	"github.com/the-web3/wallet-chains6-account/services/http/models"
+	"github.com/dapplink-baas/wallet-chain-account/services/http/models"
 )
 
 const ListSize = 1200000

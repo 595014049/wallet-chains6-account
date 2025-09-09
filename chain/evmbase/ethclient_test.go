@@ -2,9 +2,9 @@ package evmbase
 
 import (
 	"context"
+	"github.com/dapplink-baas/wallet-chain-account/config"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/log"
-	"github.com/the-web3/wallet-chains6-account/config"
 	"testing"
 	"time"
 )

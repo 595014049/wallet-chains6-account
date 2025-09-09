@@ -11,9 +11,9 @@ import (
 
 	"github.com/ethereum/go-ethereum/log"
 
-	"github.com/the-web3/wallet-chains6-account/chaindispatcher"
-	"github.com/the-web3/wallet-chains6-account/config"
-	"github.com/the-web3/wallet-chains6-account/protobuf/account"
+	"github.com/dapplink-baas/wallet-chain-account/chaindispatcher"
+	"github.com/dapplink-baas/wallet-chain-account/config"
+	"github.com/dapplink-baas/wallet-chain-account/protobuf/account"
 )
 
 const MaxReceivedMessageSize = 1024 * 1024 * 30000

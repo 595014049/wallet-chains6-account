@@ -22,10 +22,10 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	associatedtokenaccount "github.com/gagliardetto/solana-go/programs/associated-token-account"
 
+	"github.com/dapplink-baas/wallet-chain-account/chain"
+	"github.com/dapplink-baas/wallet-chain-account/config"
+	"github.com/dapplink-baas/wallet-chain-account/protobuf/account"
 	account2 "github.com/dapplink-labs/chain-explorer-api/common/account"
-	"github.com/the-web3/wallet-chains6-account/chain"
-	"github.com/the-web3/wallet-chains6-account/config"
-	"github.com/the-web3/wallet-chains6-account/protobuf/account"
 )
 
 const ChainName = "Solana"

@@ -1,4 +1,4 @@
-module github.com/the-web3/wallet-chains6-account
+module github.com/dapplink-baas/wallet-chain-account
 
 go 1.23.8
 

@@ -6,11 +6,11 @@ LDFLAGSSTRING +=-X main.GitDate=$(GITDATE)
 LDFLAGS := -ldflags "$(LDFLAGSSTRING)"
 
 
-wallet-chains6-account:
-	env GO111MODULE=on go build -v $(LDFLAGS) ./cmd/wallet-chains6-account
+wallet-chain-account:
+	env GO111MODULE=on go build -v $(LDFLAGS) ./cmd/wallet-chain-account
 
 clean:
-	rm wallet-chains6-account
+	rm wallet-chain-account
 
 test:
 	go test -v ./...
@@ -20,7 +20,7 @@ lint:
 
 
 .PHONY: \
-	wallet-chains6-account \
+	wallet-chain-account \
 	clean \
 	test \
 	lint

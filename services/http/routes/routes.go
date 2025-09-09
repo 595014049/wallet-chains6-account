@@ -3,8 +3,8 @@ package routes
 import (
 	"github.com/go-chi/chi/v5"
 
-	"github.com/the-web3/wallet-chains6-account/cache"
-	"github.com/the-web3/wallet-chains6-account/services/http/service"
+	"github.com/dapplink-baas/wallet-chain-account/cache"
+	"github.com/dapplink-baas/wallet-chain-account/services/http/service"
 )
 
 type Routes struct {

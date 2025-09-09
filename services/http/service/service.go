@@ -6,7 +6,7 @@ import (
 	"github.com/ethereum/go-ethereum/log"
 	"github.com/pkg/errors"
 
-	"github.com/the-web3/wallet-chains6-account/services/http/models"
+	"github.com/dapplink-baas/wallet-chain-account/services/http/models"
 )
 
 type Service interface {

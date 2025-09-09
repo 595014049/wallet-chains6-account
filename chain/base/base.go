@@ -23,11 +23,11 @@ import (
 
 	account2 "github.com/dapplink-labs/chain-explorer-api/common/account"
 
-	"github.com/the-web3/wallet-chains6-account/chain"
-	"github.com/the-web3/wallet-chains6-account/chain/evmbase"
-	"github.com/the-web3/wallet-chains6-account/common/util"
-	"github.com/the-web3/wallet-chains6-account/config"
-	"github.com/the-web3/wallet-chains6-account/protobuf/account"
+	"github.com/dapplink-baas/wallet-chain-account/chain"
+	"github.com/dapplink-baas/wallet-chain-account/chain/evmbase"
+	"github.com/dapplink-baas/wallet-chain-account/common/util"
+	"github.com/dapplink-baas/wallet-chain-account/config"
+	"github.com/dapplink-baas/wallet-chain-account/protobuf/account"
 )
 
 const (

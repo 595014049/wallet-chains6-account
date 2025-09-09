@@ -2,7 +2,7 @@ package chain
 
 import (
 	"context"
-	"github.com/the-web3/wallet-chains6-account/protobuf/account"
+	"github.com/dapplink-baas/wallet-chain-account/protobuf/account"
 )
 
 type IChainAdaptor interface {
